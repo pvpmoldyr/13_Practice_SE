@@ -188,7 +188,7 @@ describe('regression - named cases with exact reasons', () => {
     const result = checkAvailability(makeRoom(), 720, 841, CURRENT_TIME);
     expect(result.decision).toBe('unavailable');
     expect(result.reasons).toEqual([
-      'Booking duration is 121 min — maximum allowed is 120 min.',
+       'Booking duration is 121 min — maximum allowed is 120 min. Please shorten the booking to 120 min or less.',
     ]);
   });
 
@@ -266,5 +266,25 @@ describe('regression - invalid and out-of-range time input (risks C2, C3)', () =
     const result = checkAvailability(makeRoom(), 660, end, CURRENT_TIME);
     expect(result.decision).toBe('unavailable');
     expect(result.reasons).toEqual(['Please enter a valid start time, end time and current time.']);
+  });
+});
+
+describe('Issue #2 - long requests show the shorten hint', () => {
+  it.each([
+    [720, 841, 121],
+    [720, 842, 122],
+    [720, 900, 180],
+  ])('%i-%i is unavailable with the shorten hint (%i min)', (start, end, minutes) => {
+    const result = checkAvailability(makeRoom(), start, end, CURRENT_TIME);
+    expect(result.decision).toBe('unavailable');
+    expect(result.reasons).toEqual([
+      `Booking duration is ${minutes} min — maximum allowed is 120 min. Please shorten the booking to 120 min or less.`,
+    ]);
+  });
+
+  it('720-840 (exactly 120 min) has no duration reason', () => {
+    const result = checkAvailability(makeRoom(), 720, 840, CURRENT_TIME);
+    expect(result.decision).toBe('available');
+    expect(result.reasons).toEqual([]);
   });
 });
