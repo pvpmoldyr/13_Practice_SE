@@ -585,3 +585,12 @@ describe('explainAvailability - status is unchanged after explaining', () => {
     }
   });
 });
+
+describe('integration - real checker message maps to TOO_LONG', () => {
+  it('a 121-minute request from checkAvailability is classified as TOO_LONG', () => {
+    const res = checkAvailability(makeRoom({ bookings: [] }), 720, 841, CURRENT);
+    expect(res.decision).toBe('unavailable');
+    expect(res.reasons).toHaveLength(1);
+    expect(mapReasonsToCodes(res.reasons)).toEqual(['TOO_LONG']);
+  });
+});
